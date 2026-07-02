@@ -217,6 +217,44 @@ body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', sans-
 .process-list { display: flex; flex-wrap: wrap; gap: 6px; min-height: 32px; }
 .muted-text { font-size: 12px; color: var(--text-muted); padding: 4px 0; }
 
+/* Apelidos de voz com treino */
+.alias-list { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+.alias-item {
+  background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.alias-top { display: flex; align-items: center; gap: 8px; }
+.alias-phrase { flex: 1; font-size: 13px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.alias-phrase em { color: var(--text-muted); }
+.alias-train {
+  padding: 5px 10px; border: 1px solid var(--border); background: var(--bg2); color: var(--text-muted);
+  border-radius: 6px; cursor: pointer; font-size: 12px; white-space: nowrap; transition: all 0.15s;
+}
+.alias-train:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.alias-train:disabled { opacity: 0.7; cursor: default; }
+.alias-train.active { border-color: #dc2626; color: #f87171; }
+.alias-remove {
+  background: transparent; border: none; color: var(--text-muted); cursor: pointer; font-size: 16px; line-height: 1; padding: 0 2px;
+}
+.alias-remove:hover { color: #dc2626; }
+.alias-samples { display: flex; flex-wrap: wrap; gap: 6px; padding-left: 2px; }
+.sample-tag {
+  display: flex; align-items: center; gap: 6px;
+  background: #05966920; border: 1px solid #059669; color: #34d399;
+  padding: 2px 8px; border-radius: 12px; font-size: 11px;
+}
+.sample-tag button { background: transparent; border: none; color: inherit; cursor: pointer; font-size: 13px; line-height: 1; opacity: 0.7; }
+.sample-tag button:hover { opacity: 1; }
+
+/* Rotina pausada */
+.card-disabled { opacity: 0.55; }
+.card-disabled:hover { transform: none; box-shadow: none; }
+.paused-badge {
+  margin-left: 8px; font-size: 10px; font-weight: 700; text-transform: uppercase;
+  background: var(--bg3); border: 1px solid var(--border); color: var(--text-muted);
+  padding: 2px 8px; border-radius: 10px; vertical-align: middle; letter-spacing: 0.5px;
+}
+
 .proc-dot {
   width: 7px; height: 7px; border-radius: 50%; background: var(--border); flex-shrink: 0;
 }

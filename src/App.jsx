@@ -104,10 +104,10 @@ export default function App() {
     window.electronAPI?.saveData?.({ routines, protectedApps })
   }, [routines, protectedApps, hydrated])
 
-  // Sincroniza rotinas com a bandeja do sistema
+  // Sincroniza rotinas com a bandeja do sistema (só as ativas aparecem lá)
   useEffect(() => {
     window.electronAPI?.updateRoutines?.(
-      routines.map(r => ({ id: r.id, name: r.name, icon: r.icon }))
+      routines.map(r => ({ id: r.id, name: r.name, icon: r.icon, enabled: r.enabled !== false }))
     )
   }, [routines])
 
@@ -130,7 +130,7 @@ export default function App() {
 
   // Ativação por clique, voz ou bandeja — executa imediatamente
   const handleActivate = useCallback((routine) => {
-    if (!routine) return
+    if (!routine || routine.enabled === false) return // rotina pausada
     speak(`Rotina ${routine.name} ativada.`)
     doApply(routine)
   }, [doApply, speak])
@@ -163,6 +163,12 @@ export default function App() {
     setRoutines(prev => prev.filter(r => r.id !== id))
   }
 
+  function toggleEnabled(id) {
+    setRoutines(prev => prev.map(r =>
+      r.id === id ? { ...r, enabled: r.enabled === false ? true : false } : r
+    ))
+  }
+
   return (
     <div className="app">
       <TitleBar />
@@ -182,7 +188,7 @@ export default function App() {
             </div>
             <div className="header-actions">
               <button className="settings-btn" onClick={() => setShowSettings(true)} title="Configurações">⚙️</button>
-              <VoiceControl routines={routines} onActivate={handleVoiceActivate} />
+              <VoiceControl routines={routines} onActivate={handleVoiceActivate} paused={editing !== null || showSettings} />
             </div>
           </div>
           <div className="cards-grid">
@@ -193,6 +199,7 @@ export default function App() {
                 onApply={() => handleActivate(r)}
                 onEdit={() => setEditing(r)}
                 onDelete={() => handleDelete(r.id)}
+                onToggleEnabled={() => toggleEnabled(r.id)}
                 loading={loading === r.id}
               />
             ))}

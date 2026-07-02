@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { parseAliases, capturePhrase, normalize } from '../voiceModel'
 
 const ICONS = ['🎮', '💼', '🎵', '📚', '🎨', '🏋️', '😴', '🌙', '🔥', '⚡']
 const COLORS = ['#7c3aed', '#2563eb', '#059669', '#dc2626', '#d97706', '#db2777', '#0891b2', '#65a30d']
@@ -16,8 +17,9 @@ export default function RoutineEditor({ routine, onSave, onClose }) {
   const [color, setColor] = useState(routine.color || '#7c3aed')
   const [description, setDescription] = useState(routine.description || '')
   const [closeExplorer, setCloseExplorer] = useState(routine.closeExplorer || false)
-  const [aliases, setAliases] = useState(routine.aliases || [])
+  const [aliases, setAliases] = useState(() => parseAliases(routine))
   const [aliasInput, setAliasInput] = useState('')
+  const [training, setTraining] = useState(null) // { index, status }
   const [keep, setKeep] = useState(routine.keep || [])
   const [keepPaths, setKeepPaths] = useState(routine.keepPaths || {})
   // autoOpen: { 'discord.exe': true } — true = abre se fechado, false = só mantém aberto
@@ -71,8 +73,47 @@ export default function RoutineEditor({ routine, onSave, onClose }) {
 
   function addAlias() {
     const v = aliasInput.trim().toLowerCase()
-    if (v && !aliases.includes(v)) setAliases(prev => [...prev, v])
+    if (v && !aliases.some(a => a.phrase === v)) {
+      setAliases(prev => [...prev, { phrase: v, samples: [] }])
+    }
     setAliasInput('')
+  }
+
+  function removeAlias(index) {
+    setAliases(prev => prev.filter((_, i) => i !== index))
+  }
+
+  function removeSample(index, sample) {
+    setAliases(prev => prev.map((a, i) =>
+      i === index ? { ...a, samples: a.samples.filter(s => s !== sample) } : a
+    ))
+  }
+
+  // Grava a pronúncia do usuário e guarda o que o Vosk entendeu (treino)
+  async function trainAlias(index) {
+    if (training) return
+    try {
+      setTraining({ index, status: '🔴 Fale agora...' })
+      const heard = await capturePhrase({
+        onPartial: (p) => setTraining({ index, status: '🔴 Ouvindo: ' + (p || '...') }),
+      })
+      const norm = normalize(heard)
+      if (!norm) {
+        setTraining({ index, status: 'Não entendi, tente de novo.' })
+        setTimeout(() => setTraining(null), 1800)
+        return
+      }
+      setAliases(prev => prev.map((a, i) => {
+        if (i !== index) return a
+        if (a.samples.includes(norm)) return a
+        return { ...a, samples: [...a.samples, norm] }
+      }))
+      setTraining({ index, status: `Captado: "${norm}"` })
+      setTimeout(() => setTraining(null), 1600)
+    } catch {
+      setTraining({ index, status: 'Erro ao acessar o microfone.' })
+      setTimeout(() => setTraining(null), 1800)
+    }
   }
 
   function handleSave() {
@@ -208,24 +249,46 @@ export default function RoutineEditor({ routine, onSave, onClose }) {
             </div>
             <div className="field">
               <label>Apelidos de voz</label>
-              <p className="modal-hint">A ativação por voz responde <strong>somente a estes apelidos</strong>. Sem apelido, a rotina só é ativada por clique ou pela bandeja. Ex: "modo game", "jogar".</p>
+              <p className="modal-hint">
+                A ativação por voz responde <strong>somente a estes apelidos</strong>. Funciona melhor com palavras comuns em português.
+                Clique em <strong>🎤 Treinar</strong> e fale o apelido para o sistema aprender a <strong>sua pronúncia</strong> (aparece uma tag verde) — fica mais exato e evita ativar por palavras parecidas.
+              </p>
               <div className="process-input">
                 <input
                   value={aliasInput}
                   onChange={e => setAliasInput(e.target.value)}
                   onKeyDown={e => e.key === 'Enter' && addAlias()}
-                  placeholder="Ex: modo game"
+                  placeholder="Ex: modo game / game mode"
                 />
                 <button onClick={addAlias}>Adicionar</button>
               </div>
-              <div className="process-list">
-                {aliases.map(a => (
-                  <span key={a} className="tag removable">
-                    🗣️ {a}
-                    <button onClick={() => setAliases(prev => prev.filter(x => x !== a))}>×</button>
-                  </span>
-                ))}
+              <div className="alias-list">
                 {aliases.length === 0 && <span className="muted-text">Nenhum apelido</span>}
+                {aliases.map((a, i) => (
+                  <div key={i} className="alias-item">
+                    <div className="alias-top">
+                      <span className="alias-phrase">🗣️ {a.phrase || <em>(só por treino)</em>}</span>
+                      <button
+                        className={`alias-train ${training?.index === i ? 'active' : ''}`}
+                        onClick={() => trainAlias(i)}
+                        disabled={!!training}
+                      >
+                        {training?.index === i ? '● ' + training.status : '🎤 Treinar'}
+                      </button>
+                      <button className="alias-remove" onClick={() => removeAlias(i)}>×</button>
+                    </div>
+                    {a.samples.length > 0 && (
+                      <div className="alias-samples">
+                        {a.samples.map(s => (
+                          <span key={s} className="sample-tag">
+                            {s}
+                            <button onClick={() => removeSample(i, s)}>×</button>
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ))}
               </div>
             </div>
             <div className="field">

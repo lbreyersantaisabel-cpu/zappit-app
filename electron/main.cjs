@@ -65,15 +65,16 @@ function showWindow() {
 }
 
 function buildTrayMenu() {
-  const routineItems = currentRoutines.length
-    ? currentRoutines.map(r => ({
+  const active = currentRoutines.filter(r => r.enabled !== false)
+  const routineItems = active.length
+    ? active.map(r => ({
         label: `${r.icon || '▶'}  ${r.name}`,
         click: () => {
           showWindow()
           mainWindow?.webContents.send('activate-routine', r.id)
         },
       }))
-    : [{ label: 'Nenhuma rotina', enabled: false }]
+    : [{ label: 'Nenhuma rotina ativa', enabled: false }]
 
   return Menu.buildFromTemplate([
     { label: 'Zappit', enabled: false },

@@ -2,6 +2,16 @@
 
 Todas as mudanças relevantes do Zappit são documentadas aqui.
 
+## [1.1.0] — 2026-07-01
+
+### Novidades
+- **Pausar rotina temporariamente** — botão ⏸️ no card da rotina. Uma rotina pausada fica esmaecida, some da bandeja e não é ativada por voz/clique até ser reativada.
+- **Treino de voz nos apelidos** — botão 🎤 Treinar em cada apelido: fale a palavra e o sistema aprende a sua pronúncia (fica mais exato e evita ativar por palavras parecidas).
+- **Apelidos de voz aprimorados** — reconhecimento mais estrito (gramática restrita aos apelidos) para reduzir ativações por engano; a voz continua respondendo apenas aos apelidos.
+
+### Melhorias
+- As rotinas e apps protegidos são preservados entre atualizações e nunca são apagados (nem ao desinstalar).
+
 ## [1.0.0] — 2026-06-29
 
 Primeira versão do Zappit. 🎉

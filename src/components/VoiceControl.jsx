@@ -1,7 +1,7 @@
 import { useVoice } from '../useVoice'
 
-export default function VoiceControl({ routines, onActivate }) {
-  const { status, heard, error, toggle } = useVoice({ routines, onActivate })
+export default function VoiceControl({ routines, onActivate, paused }) {
+  const { status, heard, error, toggle } = useVoice({ routines, onActivate, paused })
 
   const listening = status === 'listening'
   const loading = status === 'loading'
